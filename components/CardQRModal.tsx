@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { X, Printer, QrCode, Copy, Check, ExternalLink, Sparkles } from "lucide-react";
 import { ABU_ADEL_GOLD_EMBLEM_BASE64 } from "@/lib/brandLogoBase64";
 
@@ -18,22 +19,40 @@ export default function CardQRModal({
   onClose,
   abuAdelPhone = "01146862114",
 }: CardQRModalProps) {
-  const [origin, setOrigin] = useState("https://abuadel.vercel.app");
+  const [origin, setOrigin] = useState(() =>
+    (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "")
+  );
+  const [qrDataUrl, setQrDataUrl] = useState("");
   const [copied, setCopied] = useState(false);
+
+  const resolvedOrigin = origin || (typeof window !== "undefined" ? window.location.origin : "");
+  const hubUrl = resolvedOrigin ? `${resolvedOrigin}/hub` : "/hub";
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      setOrigin(window.location.origin);
+      const liveOrigin =
+        (window.location?.origin || "").trim().replace(/\/+$/, "") ||
+        (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
+      if (liveOrigin) {
+        setOrigin(liveOrigin);
+        QRCode.toDataURL(`${liveOrigin}/hub`, {
+          width: 460,
+          margin: 2,
+          color: { dark: "#000000", light: "#ffffff" },
+        })
+          .then(setQrDataUrl)
+          .catch(() => {});
+      }
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  // The Smart Hub URL
-  const hubUrl = `${origin}/hub`;
-  const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=460x460&margin=12&color=000000&bgcolor=ffffff&data=${encodeURIComponent(
-    hubUrl
-  )}`;
+  const qrImgSrc =
+    qrDataUrl ||
+    `https://api.qrserver.com/v1/create-qr-code/?size=460x460&margin=12&color=000000&bgcolor=ffffff&data=${encodeURIComponent(
+      hubUrl
+    )}`;
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(hubUrl).catch(() => {});

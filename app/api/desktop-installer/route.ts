@@ -8,8 +8,12 @@ export const dynamic = "force-dynamic";
  * exact live deployed Abu Adel Patisserie URL!
  */
 export async function GET(req: NextRequest) {
-  const origin =
-    req.nextUrl.origin || process.env.NEXT_PUBLIC_APP_URL || "https://abuadel.vercel.app";
+  const fwdHost = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const fwdProto = req.headers.get("x-forwarded-proto") || "https";
+  const envUrl = (process.env.NEXT_PUBLIC_APP_URL || "").trim();
+  const origin = fwdHost
+    ? `${fwdProto}://${fwdHost}`
+    : req.nextUrl.origin || envUrl || "http://localhost:3098";
   const cleanOrigin = origin.replace(/\/+$/, "");
 
   const psScript = `

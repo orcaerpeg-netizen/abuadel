@@ -3,15 +3,15 @@ import nodemailer from "nodemailer";
 export const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: process.env.EMAIL_USER || process.env.GMAIL_USER || "hamzaovet@gmail.com",
-    pass: process.env.EMAIL_PASS || process.env.GMAIL_PASS || "goyl rmse icox vrdh",
+    user: process.env.EMAIL_USER || process.env.GMAIL_USER || "",
+    pass: process.env.EMAIL_PASS || process.env.GMAIL_PASS || "",
   },
 });
 
 export async function sendVerificationEmail(to: string, code: string, customerName: string) {
   try {
     const mailOptions = {
-      from: `"سول ميت كافيه & حلواني أبو عادل" <${process.env.EMAIL_USER || "hamzaovet@gmail.com"}>`,
+      from: `"سول ميت كافيه & حلواني أبو عادل" <${process.env.EMAIL_USER || process.env.GMAIL_USER || "noreply@abuadel.app"}>`,
       to,
       subject: `رمز التحقق وتفعيل الحساب: ${code} ⭐`,
       html: `

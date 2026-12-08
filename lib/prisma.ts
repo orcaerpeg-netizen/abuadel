@@ -9,7 +9,7 @@ function getPool(): Pool {
   if (!globalForPrisma.pool) {
     const rawUrl =
       process.env.DATABASE_URL ||
-      "postgresql://neondb_owner:npg_8Tl4pjtNcHDk@ep-rough-waterfall-baltnfc1-pooler.c-8.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+      "postgresql://placeholder:placeholder@localhost:5432/placeholder";
 
     globalForPrisma.pool = new Pool({
       connectionString: rawUrl,
